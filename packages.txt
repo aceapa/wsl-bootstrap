@@ -1,0 +1,15 @@
+# Core CLI utilities
+git
+curl
+wget
+jq
+ripgrep
+neovim
+tmux
+fd-find
+htop
+
+# Build tools
+build-essential
+python3
+clangd
