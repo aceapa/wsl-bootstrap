@@ -4,10 +4,11 @@ curl
 wget
 jq
 ripgrep
-neovim
 tmux
 fd-find
 htop
+#modern cat
+bat
 
 # Build tools
 build-essential
