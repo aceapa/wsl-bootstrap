@@ -5,6 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PKG_FILE="${1:-$SCRIPT_DIR/packages.txt}"
 
 INSTALL_ZIM="${INSTALL_ZIM:-1}"
+INSTALL_FZF="${INSTALL_FZF:-1}"
 INSTALL_NVIM="${INSTALL_NVIM:-1}"
 UPDATE_NVIM="${UPDATE_NVIM:-1}"
 INSTALL_PIP="${INSTALL_PIP:-1}"
@@ -21,6 +22,7 @@ NVIM_BIN_LINK="/usr/local/bin/nvim"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/wsl-bootstrap"
 STATE_FILE="$STATE_DIR/installed-packages.txt"
 ZIM_HOME="${ZIM_HOME:-$HOME/.zim}"
+FZF_HOME="${FZF_HOME:-$HOME/.fzf}"
 
 if [[ ! -f "$PKG_FILE" ]]; then
   echo "Error: Package file '$PKG_FILE' not found." >&2
@@ -187,6 +189,20 @@ if [[ "$INSTALL_ZIM" == "1" ]]; then
   else
     echo "Installing zimfw..."
     curl -fsSL https://raw.githubusercontent.com/zimfw/install/master/install.zsh | zsh
+  fi
+fi
+
+# --- fzf  (install or update) ---
+if [[ "$INSTALL_FZF" == "1" ]]; then
+  if [[ -f "$FZF_HOME/install" ]]; then
+    if [[ "$UPDATE_REPOS" == "1" ]]; then
+      echo "Updating fzf..."
+      git -C "$FZF_HOME" pull --ff-only || echo "Warning: local fzf changes prevented fast-forward pull." >&2
+      $FZF_HOME/install || echo "Warning: fzf install script failed; run '$FZF_HOME/install' manually inside zsh." >&2
+    fi
+  else
+    echo "Installing fzf..."
+    git clone https://github.com/junegunn/fzf.git "$FZF_HOME"
   fi
 fi
 

@@ -71,6 +71,7 @@ A portable Bash script (`install-tools.sh`) for **Ubuntu** (native or WSL) that 
 All flags default to `1` (enabled) except `PRUNE_REMOVED` (`0`):
 
 - `INSTALL_ZIM` — Install/update `zimfw`
+- `INSTALL_FZF` — Install/update `fzf`
 - `INSTALL_NVIM` — Install/update Neovim tarball and clone/pull Neovim config
 - `UPDATE_NVIM` — Re-download the latest Neovim tarball on re-runs
 - `INSTALL_PIP` — Install `python3-pip`
