@@ -227,7 +227,7 @@ if [[ "$INSTALL_NVIM" == "1" ]]; then
     git clone "$NVIM_REPO" "$NVIM_DIR"
   fi
 fi
-
+# config ZSH
 if [[ "$INSTALL_ZSH_CONFIG" == "1" ]]; then
   if [[ -d "$ZSH_CONFIG_HOME/.git" ]]; then
     if [[ "$UPDATE_REPOS" == "1" ]]; then
@@ -243,6 +243,7 @@ if [[ "$INSTALL_ZSH_CONFIG" == "1" ]]; then
     fi
     git clone "$ZSH_CONFIG_REPO" "$ZSH_CONFIG_HOME"
   fi
+  # create symbolic link for ~/.zshrc if it doesn't exist or is not a symlink
   if [[ ! -L "$HOME/.zshrc" ]]; then
     if [[ -e "$HOME/.zshrc" ]]; then
       BACKUP_ZSHRC="${HOME}/.zshrc.bak.$(date +%Y%m%d%H%M%S)"
@@ -250,6 +251,15 @@ if [[ "$INSTALL_ZSH_CONFIG" == "1" ]]; then
       mv "$HOME/.zshrc" "$BACKUP_ZSHRC"
     fi
     ln -s "$ZSH_CONFIG_HOME/zshrc/.zshrc.local" "$HOME/.zshrc"
+  fi
+  # create symbolic link for ~/.zimrc if it doesn't exist or is not a symlink
+  if [[ ! -L "$HOME/.zimrc" ]]; then
+    if [[ -e "$HOME/.zimrc" ]]; then
+      BACKUP_ZIMRC="${HOME}/.zimrc.bak.$(date +%Y%m%d%H%M%S)"
+      echo "Backing up existing ~/.zimrc to $BACKUP_ZIMRC..."
+      mv "$HOME/.zimrc" "$BACKUP_ZIMRC"
+    fi
+    [ -f "$ZSH_CONFIG_HOME/zimrc/.zimrc.local" ] && ln -s "$ZSH_CONFIG_HOME/zimrc/.zimrc.local" "$HOME/.zimrc"
   fi
 fi
 # Default shell check
