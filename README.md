@@ -15,6 +15,7 @@ A portable Bash script (`install-tools.sh`) for **Ubuntu** (native or WSL) that 
 - Installs or updates `uv` via Astral's official installer
 - Adds `skip_global_compinit=1` to `~/.zshenv` (Ubuntu workaround for `zimfw`)
 - Installs or updates `zimfw` and its modules
+- Clones or fast-forward pulls `https://github.com/aceapa/zsh-config.git` into `~/.config/zsh` (backing up a pre-existing non-repository destination); on first install, backs up an existing `~/.zshrc` and links the config's `zshrc/.zshrc.local` as `~/.zshrc`
 - Installs or updates the latest official Neovim release tarball into `/opt/nvim` (linked to `/usr/local/bin/nvim`) and removes conflicting `apt` Neovim packages
 - Clones or fast-forward pulls `https://github.com/aceapa/nvim.config.git` into `~/.config/nvim`
 - Sets `zsh` as your default shell
@@ -65,6 +66,7 @@ A portable Bash script (`install-tools.sh`) for **Ubuntu** (native or WSL) that 
 | Remove packages deleted from `packages.txt` | `PRUNE_REMOVED=1 ./install-tools.sh` |
 | Skip Neovim installation/updates | `INSTALL_NVIM=0 ./install-tools.sh` |
 | Skip `zimfw` installation/updates | `INSTALL_ZIM=0 ./install-tools.sh` |
+| Skip Zsh config installation/updates | `INSTALL_ZSH_CONFIG=0 ./install-tools.sh` |
 
 ## Configuration Flags (Environment Variables)
 
@@ -72,11 +74,13 @@ All flags default to `1` (enabled) except `PRUNE_REMOVED` (`0`):
 
 - `INSTALL_ZIM` — Install/update `zimfw`
 - `INSTALL_FZF` — Install/update `fzf`
+- `INSTALL_ZSH_CONFIG` — Install/update the Zsh configuration and set up `~/.zshrc`
 - `INSTALL_NVIM` — Install/update Neovim tarball and clone/pull Neovim config
+- `ZSH_CONFIG_HOME` — Destination for the Zsh configuration (default: `~/.config/zsh`)
 - `UPDATE_NVIM` — Re-download the latest Neovim tarball on re-runs
 - `INSTALL_PIP` — Install `python3-pip`
 - `INSTALL_UV` — Install/update `uv`
 - `UPDATE_UV` — Run `uv self update` on re-runs
 - `UPGRADE_APT` — Run `apt-get upgrade -y`
-- `UPDATE_REPOS` — Update `zimfw` modules and pull `nvim.config`
+- `UPDATE_REPOS` — Update `zimfw` modules and pull the fzf, Zsh, and Neovim config repositories
 - `PRUNE_REMOVED` — Uninstall packages previously installed via `packages.txt` that are no longer listed

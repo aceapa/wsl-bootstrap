@@ -7,6 +7,7 @@ PKG_FILE="${1:-$SCRIPT_DIR/packages.txt}"
 INSTALL_ZIM="${INSTALL_ZIM:-1}"
 INSTALL_FZF="${INSTALL_FZF:-1}"
 INSTALL_NVIM="${INSTALL_NVIM:-1}"
+INSTALL_ZSH_CONFIG="${INSTALL_ZSH_CONFIG:-1}"
 UPDATE_NVIM="${UPDATE_NVIM:-1}"
 INSTALL_PIP="${INSTALL_PIP:-1}"
 INSTALL_UV="${INSTALL_UV:-1}"
@@ -23,6 +24,8 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/wsl-bootstrap"
 STATE_FILE="$STATE_DIR/installed-packages.txt"
 ZIM_HOME="${ZIM_HOME:-$HOME/.zim}"
 FZF_HOME="${FZF_HOME:-$HOME/.fzf}"
+ZSH_CONFIG_HOME="${ZSH_CONFIG_HOME:-$HOME/.config/zsh}"
+ZSH_CONFIG_REPO="https://github.com/aceapa/zsh-config.git"
 
 if [[ ! -f "$PKG_FILE" ]]; then
   echo "Error: Package file '$PKG_FILE' not found." >&2
@@ -225,12 +228,30 @@ if [[ "$INSTALL_NVIM" == "1" ]]; then
   fi
 fi
 
-# Ensure ~/.local/bin is referenced in ~/.zshrc (idempotent)
-LOCAL_BIN_LINE='export PATH="$HOME/.local/bin:$PATH"'
-if [[ -f "$HOME/.zshrc" ]] && ! grep -Fqx "$LOCAL_BIN_LINE" "$HOME/.zshrc"; then
-  printf '\n%s\n' "$LOCAL_BIN_LINE" >> "$HOME/.zshrc"
+if [[ "$INSTALL_ZSH_CONFIG" == "1" ]]; then
+  if [[ -d "$ZSH_CONFIG_HOME/.git" ]]; then
+    if [[ "$UPDATE_REPOS" == "1" ]]; then
+      echo "Updating Zsh config from $ZSH_CONFIG_REPO..."
+      git -C "$ZSH_CONFIG_HOME" pull --ff-only || echo "Warning: local Zsh config changes prevented fast-forward pull." >&2
+    fi
+  else
+    mkdir -p "$(dirname "$ZSH_CONFIG_HOME")"
+    if [[ -e "$ZSH_CONFIG_HOME" || -L "$ZSH_CONFIG_HOME" ]]; then
+      BACKUP_DIR="${ZSH_CONFIG_HOME}.bak.$(date +%Y%m%d%H%M%S)"
+      echo "Backing up existing Zsh config path to $BACKUP_DIR..."
+      mv "$ZSH_CONFIG_HOME" "$BACKUP_DIR"
+    fi
+    git clone "$ZSH_CONFIG_REPO" "$ZSH_CONFIG_HOME"
+  fi
+  if [[ ! -L "$HOME/.zshrc" ]]; then
+    if [[ -e "$HOME/.zshrc" ]]; then
+      BACKUP_ZSHRC="${HOME}/.zshrc.bak.$(date +%Y%m%d%H%M%S)"
+      echo "Backing up existing ~/.zshrc to $BACKUP_ZSHRC..."
+      mv "$HOME/.zshrc" "$BACKUP_ZSHRC"
+    fi
+    ln -s "$ZSH_CONFIG_HOME/zshrc/.zshrc.local" "$HOME/.zshrc"
+  fi
 fi
-
 # Default shell check
 ZSH_PATH="$(command -v zsh)"
 if [[ "${SHELL:-}" != "$ZSH_PATH" ]]; then
