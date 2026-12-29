@@ -9,6 +9,8 @@ fd-find
 htop
 #modern cat
 bat
+#modern ls
+eza
 
 # Build tools
 build-essential
